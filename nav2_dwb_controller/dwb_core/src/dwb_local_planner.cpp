@@ -414,6 +414,12 @@ DWBLocalPlanner::coreScoringAlgorithm(
     }
   }
 
+  // RCLCPP_ERROR(rclcpp::get_logger("DWBLocalPlanner"), "************TEST***********");
+  // RCLCPP_ERROR(rclcpp::get_logger("DWBLocalPlanner"), "debug_trajectory_details_: %d", debug_trajectory_details_);
+  // RCLCPP_ERROR(rclcpp::get_logger("DWBLocalPlanner"), "best.total: %f", best.total);
+  if (debug_trajectory_details_) {
+    RCLCPP_ERROR(rclcpp::get_logger("DWBLocalPlanner"), "%s", tracker.getMessage().c_str());}
+
   if (best.total < 0) {
     if (debug_trajectory_details_) {
       RCLCPP_ERROR(rclcpp::get_logger("DWBLocalPlanner"), "%s", tracker.getMessage().c_str());

@@ -34,6 +34,7 @@ from launch.substitutions import LaunchConfiguration, PythonExpression
 
 from launch_ros.actions import Node
 
+from launch.actions import TimerAction
 
 def generate_launch_description():
     # Get the launch directory
@@ -181,15 +182,25 @@ def generate_launch_description():
         remappings=remappings,
     )
 
-    rviz_cmd = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(os.path.join(launch_dir, 'rviz_launch.py')),
+    # rviz_cmd = IncludeLaunchDescription(
+    #     PythonLaunchDescriptionSource(os.path.join(launch_dir, 'rviz_launch.py')),
+    #     condition=IfCondition(use_rviz),
+    #     launch_arguments={
+    #         'namespace': namespace,
+    #         'use_namespace': use_namespace,
+    #         'use_sim_time': use_sim_time,
+    #         'rviz_config': rviz_config_file,
+    #     }.items(),
+    #)
+
+    rviz_cmd = Node(
+        package='rviz2',
+        executable='rviz2',
+        name='rviz2',
+        output='screen',
+        arguments=['-d', LaunchConfiguration('rviz_config_file')],
         condition=IfCondition(use_rviz),
-        launch_arguments={
-            'namespace': namespace,
-            'use_namespace': use_namespace,
-            'use_sim_time': use_sim_time,
-            'rviz_config': rviz_config_file,
-        }.items(),
+        respawn=False  # ensures it won't trigger shutdown on crash
     )
 
     bringup_cmd = IncludeLaunchDescription(
@@ -206,6 +217,7 @@ def generate_launch_description():
             'use_respawn': use_respawn,
         }.items(),
     )
+
     # The SDF file for the world is a xacro file because we wanted to
     # conditionally load the SceneBroadcaster plugin based on wheter we're
     # running in headless mode. But currently, the Gazebo command line doesn't
@@ -281,7 +293,9 @@ def generate_launch_description():
 
     # Add the actions to launch all of the navigation nodes
     ld.add_action(start_robot_state_publisher_cmd)
-    ld.add_action(rviz_cmd)
-    ld.add_action(bringup_cmd)
+    # ld.add_action(rviz_cmd)
+    ld.add_action(TimerAction(period=10.0, actions=[rviz_cmd]))
+    # ld.add_action(bringup_cmd)
+    ld.add_action(TimerAction(period=8.0, actions=[bringup_cmd]))
 
     return ld
